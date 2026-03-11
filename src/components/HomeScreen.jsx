@@ -33,6 +33,12 @@ export default function HomeScreen() {
     saveHabits(updated);
   };
 
+  const deleteHabit = (id) => {
+    const updated = habits.filter((h) => h.id !== id);
+    setHabits(updated);
+    saveHabits(updated);
+  };
+
   const addHabit = (e) => {
     e.preventDefault();
     if (!newHabitName.trim()) return;
@@ -68,20 +74,22 @@ export default function HomeScreen() {
         </div>
       </header>
 
-      <section className="bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between">
-        <div>
-          <p className="text-xs text-slate-500">Today&apos;s progress</p>
-          <p className="text-lg font-semibold text-slate-900">
-            {completedToday}/{total} habits
-          </p>
-          <p className="text-xs text-emerald-600 mt-1">
-            {percent}% completed
-          </p>
-        </div>
-        <div className="w-14 h-14 rounded-full border-4 border-emerald-500 flex items-center justify-center text-sm font-semibold text-emerald-600">
-          {percent}%
-        </div>
-      </section>
+      {habits.length > 0 && (
+        <section className="bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <p className="text-xs text-slate-500">Today&apos;s progress</p>
+            <p className="text-lg font-semibold text-slate-900">
+              {completedToday}/{total} habits
+            </p>
+            <p className="text-xs text-emerald-600 mt-1">
+              {percent}% completed
+            </p>
+          </div>
+          <div className="w-14 h-14 rounded-full border-4 border-emerald-500 flex items-center justify-center text-sm font-semibold text-emerald-600">
+            {percent}%
+          </div>
+        </section>
+      )}
 
       <section className="bg-white rounded-2xl p-4 shadow-sm">
         <h2 className="text-sm font-medium text-slate-900 mb-2">
@@ -104,31 +112,49 @@ export default function HomeScreen() {
         </form>
       </section>
 
-      <section className="space-y-2">
-        {habits.map((habit) => (
-          <div
-            key={habit.id}
-            className="bg-white rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between"
-          >
-            <div>
-              <p className="text-sm font-medium text-slate-900">{habit.name}</p>
-              <p className="text-[11px] text-slate-500 mt-1">
-                {habit.streak} day streak
-              </p>
-            </div>
-            <button
-              onClick={() => toggleHabit(habit.id)}
-              className={`w-8 h-8 rounded-full border flex items-center justify-center text-sm transition-all ${
-                habit.doneToday
-                  ? "bg-emerald-500 border-emerald-500 text-white"
-                  : "border-slate-300 text-slate-400"
-              }`}
+      {habits.length === 0 ? (
+        <div className="bg-slate-50 rounded-2xl p-8 text-center">
+          <p className="text-sm text-slate-500">No habits yet</p>
+          <p className="text-xs text-slate-400 mt-1">Add your first habit to get started!</p>
+        </div>
+      ) : (
+        <section className="space-y-2">
+          {habits.map((habit) => (
+            <div
+              key={habit.id}
+              className="bg-white rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between"
             >
-              {habit.doneToday ? "" : ""}
-            </button>
-          </div>
-        ))}
-      </section>
+              <div>
+                <p className="text-sm font-medium text-slate-900">{habit.name}</p>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  {habit.streak} day streak
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => deleteHabit(habit.id)}
+                  className="px-3 py-2 text-xs text-red-500 hover:text-red-700 transition font-medium"
+                  type="button"
+                >
+                  Delete
+                </button>
+                <button
+                  onClick={() => toggleHabit(habit.id)}
+                  className={`px-3 py-2 text-xs font-medium rounded-lg transition ${
+                    habit.doneToday
+                      ? "bg-emerald-500 text-white hover:bg-emerald-600"
+                      : "bg-slate-200 text-slate-700 hover:bg-slate-300"
+                  }`}
+                  type="button"
+                >
+                  {habit.doneToday ? "Done" : "Pending"}
+                </button>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
     </div>
   );
 }
